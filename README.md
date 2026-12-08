@@ -26,10 +26,9 @@ bash build.sh
 ## Attribution
 
 - `docs/favicon/favicon.svg` is copied from
-  - [Noto Emoji Twotone](https://fonts.google.com/noto/specimen/Noto+Emoji)
-    licensed under the
-    [SIL-OFL-1.1](https://fonts.google.com/noto/specimen/Noto+Emoji/about)
-
+  [Noto Emoji Twotone](https://fonts.google.com/noto/specimen/Noto+Emoji)
+  licensed under the
+  [SIL-OFL-1.1](https://fonts.google.com/noto/specimen/Noto+Emoji/about)
 - Instrument icons are copied from [Twemoji](https://github.com/twitter/twemoji)
   licensed under the
   [CC-BY-4.0](https://github.com/twitter/twemoji/blob/master/LICENSE-GRAPHICS)
