@@ -32,3 +32,6 @@ bash build.sh
 - Instrument icons are copied from [Twemoji](https://github.com/twitter/twemoji)
   licensed under the
   [CC-BY-4.0](https://github.com/twitter/twemoji/blob/master/LICENSE-GRAPHICS)
+- Composer portraits under `src/composers/*.webp` are public-domain images from
+  [Wikimedia Commons](https://commons.wikimedia.org/). See
+  [src/composers/ATTRIBUTION.md](src/composers/ATTRIBUTION.md) for sources.

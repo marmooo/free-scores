@@ -50,6 +50,16 @@ function parseInstrumentNumbers(raw) {
   return parts.map((part) => Number(part)).filter((n) => Number.isInteger(n));
 }
 
+/** Century from birth year (e.g. 1685 → 17). Returns null if unknown. */
+function centuryFromBorn(born) {
+  if (born == null || born === "") return null;
+  const m = String(born).match(/(\d{3,4})/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  if (!Number.isFinite(year) || year < 100) return null;
+  return Math.floor((year - 1) / 100) + 1;
+}
+
 export class MidiLibrary {
   /**
    * @param {object} options
@@ -101,6 +111,11 @@ export class MidiLibrary {
     this.table = null;
     this.activeRow = null;
     this.activeButton = null;
+
+    // Combined filter state (instrument + century + composer)
+    this.filterInstrumentNumbers = [];
+    this.filterCentury = null;
+    this.filterComposerMatch = null;
   }
 
   async load() {
@@ -161,15 +176,51 @@ export class MidiLibrary {
   }
 
   filterByInstrumentNumbers(numbers) {
+    this.filterInstrumentNumbers = numbers ?? [];
+    this.applyFilters();
+  }
+
+  filterByCentury(century) {
+    this.filterCentury = century ?? null;
+    this.applyFilters();
+  }
+
+  filterByComposer(match) {
+    this.filterComposerMatch = match ?? null;
+    this.applyFilters();
+  }
+
+  /**
+   * Apply instrument + century + composer filters together.
+   * Century is derived from the composer's birth year (`born`).
+   */
+  applyFilters() {
     if (!this.table || !this.fullData) return;
-    if (numbers.length === 0) {
+    const targetNumbers = this.filterInstrumentNumbers.length > 0
+      ? new Set(this.filterInstrumentNumbers)
+      : null;
+    const century = this.filterCentury;
+    const composerMatch = this.filterComposerMatch;
+
+    if (!targetNumbers && century == null && !composerMatch) {
       this.table.setData(this.fullData);
       return;
     }
-    const targetNumbers = new Set(numbers);
+
     const filtered = this.fullData.filter((row) => {
-      const rowNumbers = parseInstrumentNumbers(row.instruments);
-      return rowNumbers.some((n) => targetNumbers.has(n));
+      if (composerMatch) {
+        const c = row.composer || "";
+        if (!c.includes(composerMatch) && c !== composerMatch) return false;
+      }
+      if (century != null) {
+        const rowCentury = centuryFromBorn(row.born);
+        if (rowCentury !== century) return false;
+      }
+      if (targetNumbers) {
+        const rowNumbers = parseInstrumentNumbers(row.instruments);
+        if (!rowNumbers.some((n) => targetNumbers.has(n))) return false;
+      }
+      return true;
     });
     this.table.setData(filtered);
   }
